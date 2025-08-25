@@ -24,8 +24,8 @@ export default function Navigation({ user }: NavigationProps) {
             <div className="hidden md:block ml-10">
               <div className="flex space-x-8">
                 <Link href="/">
-                  <a 
-                    className={`pb-4 px-1 transition-colors ${
+                  <span 
+                    className={`pb-4 px-1 transition-colors cursor-pointer ${
                       isActive('/') 
                         ? 'text-farm-green font-medium border-b-2 border-farm-green' 
                         : 'text-gray-500 hover:text-farm-green'
@@ -33,11 +33,11 @@ export default function Navigation({ user }: NavigationProps) {
                     data-testid="link-dashboard"
                   >
                     Dashboard
-                  </a>
+                  </span>
                 </Link>
                 <Link href="/production">
-                  <a 
-                    className={`pb-4 px-1 transition-colors ${
+                  <span 
+                    className={`pb-4 px-1 transition-colors cursor-pointer ${
                       isActive('/production') 
                         ? 'text-farm-green font-medium border-b-2 border-farm-green' 
                         : 'text-gray-500 hover:text-farm-green'
@@ -45,11 +45,11 @@ export default function Navigation({ user }: NavigationProps) {
                     data-testid="link-production"
                   >
                     Production
-                  </a>
+                  </span>
                 </Link>
                 <Link href="/sales">
-                  <a 
-                    className={`pb-4 px-1 transition-colors ${
+                  <span 
+                    className={`pb-4 px-1 transition-colors cursor-pointer ${
                       isActive('/sales') 
                         ? 'text-farm-green font-medium border-b-2 border-farm-green' 
                         : 'text-gray-500 hover:text-farm-green'
@@ -57,12 +57,12 @@ export default function Navigation({ user }: NavigationProps) {
                     data-testid="link-sales"
                   >
                     Sales
-                  </a>
+                  </span>
                 </Link>
                 {user.role === 'owner' && (
                   <Link href="/customers">
-                    <a 
-                      className={`pb-4 px-1 transition-colors ${
+                    <span 
+                      className={`pb-4 px-1 transition-colors cursor-pointer ${
                         isActive('/customers') 
                           ? 'text-farm-green font-medium border-b-2 border-farm-green' 
                           : 'text-gray-500 hover:text-farm-green'
@@ -70,7 +70,7 @@ export default function Navigation({ user }: NavigationProps) {
                       data-testid="link-customers"
                     >
                       Customers
-                    </a>
+                    </span>
                   </Link>
                 )}
               </div>
