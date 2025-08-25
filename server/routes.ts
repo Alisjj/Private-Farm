@@ -14,7 +14,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupAuth(app);
 
   // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -53,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { date, houseId } = req.query;
       const logs = await storage.getDailyLogs(
         date as string,
-        houseId ? parseInt(houseId as string) : undefined
+        houseId ? parseInt(houseId as string) : undefined,
       );
       res.json(logs);
     } catch (error) {
@@ -68,15 +68,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         supervisorId: req.user.claims.sub,
       });
-      
+
       // Calculate total eggs
-      logData.eggsTotal = (logData.eggsGradeA || 0) + (logData.eggsGradeB || 0) + (logData.eggsGradeC || 0);
-      
+      logData.eggsTotal =
+        (logData.eggsGradeA || 0) +
+        (logData.eggsGradeB || 0) +
+        (logData.eggsGradeC || 0);
+
       const log = await storage.createDailyLog(logData);
-      
+
       // Calculate daily costs after logging production
       await storage.calculateDailyCost(logData.logDate);
-      
+
       res.json(log);
     } catch (error) {
       console.error("Error creating daily log:", error);
@@ -125,7 +128,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sales = await storage.getSales(
         startDate as string,
         endDate as string,
-        customerId ? parseInt(customerId as string) : undefined
+        customerId ? parseInt(customerId as string) : undefined,
       );
       res.json(sales);
     } catch (error) {
@@ -140,13 +143,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         supervisorId: req.user.claims.sub,
       });
-      
+
       // Calculate total amount
-      const gradeATotal = (saleData.gradeAQty || 0) * parseFloat(saleData.gradeAPrice || '0');
-      const gradeBTotal = (saleData.gradeBQty || 0) * parseFloat(saleData.gradeBPrice || '0');
-      const gradeCTotal = (saleData.gradeCQty || 0) * parseFloat(saleData.gradeCPrice || '0');
-      saleData.totalAmount = (gradeATotal + gradeBTotal + gradeCTotal).toString();
-      
+      const gradeATotal =
+        (saleData.gradeAQty || 0) * parseFloat(saleData.gradeAPrice || "0");
+      const gradeBTotal =
+        (saleData.gradeBQty || 0) * parseFloat(saleData.gradeBPrice || "0");
+      const gradeCTotal =
+        (saleData.gradeCQty || 0) * parseFloat(saleData.gradeCPrice || "0");
+      saleData.totalAmount = (
+        gradeATotal +
+        gradeBTotal +
+        gradeCTotal
+      ).toString();
+
       const sale = await storage.createSale(saleData);
       res.json(sale);
     } catch (error) {
@@ -160,8 +170,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { startDate, endDate } = req.query;
       const stats = await storage.getProductionStats(
-        startDate as string || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        endDate as string || new Date().toISOString().split('T')[0]
+        (startDate as string) ||
+          new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+            .toISOString()
+            .split("T")[0],
+        (endDate as string) || new Date().toISOString().split("T")[0],
       );
       res.json(stats);
     } catch (error) {
@@ -174,8 +187,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { startDate, endDate } = req.query;
       const stats = await storage.getSalesStats(
-        startDate as string || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        endDate as string || new Date().toISOString().split('T')[0]
+        (startDate as string) ||
+          new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+            .toISOString()
+            .split("T")[0],
+        (endDate as string) || new Date().toISOString().split("T")[0],
       );
       res.json(stats);
     } catch (error) {
@@ -198,25 +214,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Dashboard stats
   app.get("/api/dashboard/stats", isAuthenticated, async (req, res) => {
     try {
-      const today = new Date().toISOString().split('T')[0];
-      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-      
+      const today = new Date().toISOString().split("T")[0];
+      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .split("T")[0];
+
       // Today's production
       const todayLogs = await storage.getDailyLogs(today);
-      const todayProduction = todayLogs.reduce((sum, log) => sum + log.eggsTotal, 0);
-      
+      const todayProduction = todayLogs.reduce(
+        (sum, log) => sum + log.eggsTotal,
+        0,
+      );
+
       // Today's sales
       const todaySales = await storage.getSales(today, today);
-      const todaySalesAmount = todaySales.reduce((sum, sale) => sum + parseFloat(sale.totalAmount), 0);
-      
+      const todaySalesAmount = todaySales.reduce(
+        (sum, sale) => sum + parseFloat(sale.totalAmount),
+        0,
+      );
+
       // Cost per egg
       const costs = await storage.getDailyCosts(today, today);
-      const costPerEgg = costs.length > 0 ? parseFloat(costs[0].totalCostPerEgg) : 0;
-      
+      const costPerEgg =
+        costs.length > 0 ? parseFloat(costs[0].totalCostPerEgg) : 0;
+
       // Active houses
       const houses = await storage.getHouses();
       const activeHouses = houses.length;
-      
+
       res.json({
         todayProduction,
         todaySales: todaySalesAmount,
